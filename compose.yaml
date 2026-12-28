@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      NASA_SENTINEL_API_KEY: ${NASA_SENTINEL_API_KEY:?set NASA_SENTINEL_API_KEY}
+    volumes: ["data:/data"]
+  worker:
+    build: .
+    command: ["python", "-m", "nasa_sentinel.worker"]
+    volumes: ["data:/data"]
+volumes:
+  data:

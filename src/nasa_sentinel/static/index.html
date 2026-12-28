@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NASA_Sentinel</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;margin:2rem}
+table{border-collapse:collapse;width:100%}td,th{padding:.5rem;border-bottom:1px solid #8886;text-align:left}</style>
+<h1>NASA_Sentinel alerts</h1>
+<input id="key" type="password" placeholder="API key"> <button id="load">Load</button>
+<p id="status"></p>
+<div style="overflow-x:auto"><table><thead><tr><th>Severity</th><th>Site</th><th>Event</th>
+<th>Distance (km)</th><th>Acknowledged</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const $ = id => document.getElementById(id);
+$("load").onclick = async () => {
+  const res = await fetch("/alerts", {headers: {"X-API-Key": $("key").value}});
+  $("status").textContent = res.ok ? "" : "Request failed: " + res.status;
+  if (!res.ok) return;
+  $("rows").replaceChildren(...(await res.json()).map(a => {
+    const tr = document.createElement("tr");
+    for (const v of [a.severity, a.asset_id, a.title, a.distance_km, a.acknowledged ? "yes" : "no"])
+      tr.insertCell().textContent = v;  // textContent: upstream text is never parsed as HTML
+    return tr;
+  }));
+};
+</script>
